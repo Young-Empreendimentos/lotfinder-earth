@@ -436,6 +436,8 @@
             for (const lot of lots) {
                 const original = porNumero[normLote(lot.number)];
                 if (!RESERVAS_PARA_MAPA[original]) continue;
+                // Venda do Sienge (mapa-lotes) vale mais que o status da reserva.
+                if (lot.status === 'vendido') continue;
                 lot.status = RESERVAS_PARA_MAPA[original];
                 // Reservado por cliente aparece como "Reservado"; bloqueado segue como reserva técnica.
                 lot.statusTexto = original === 'reservado' ? 'Reservado' : null;
