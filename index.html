@@ -314,10 +314,9 @@
             <div>
               <label class="block text-[11px] font-medium text-gray-400 mb-1.5">Linhas (status)</label>
               <div class="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-gray-200">
-                <label class="flex items-center gap-1.5"><input type="radio" name="tv-filtro" value="disponivel" checked> Disponíveis</label>
-                <label class="flex items-center gap-1.5"><input type="radio" name="tv-filtro" value="reserva"> Reserva técnica</label>
-                <label class="flex items-center gap-1.5"><input type="radio" name="tv-filtro" value="vendido"> Vendidos</label>
-                <label class="flex items-center gap-1.5"><input type="radio" name="tv-filtro" value="todos"> Todos</label>
+                <label class="flex items-center gap-1.5"><input type="checkbox" name="tv-filtro" value="disponivel" checked> Disponíveis</label>
+                <label class="flex items-center gap-1.5"><input type="checkbox" name="tv-filtro" value="reserva"> Reserva técnica</label>
+                <label class="flex items-center gap-1.5"><input type="checkbox" name="tv-filtro" value="vendido"> Vendidos</label>
               </div>
             </div>
             <div>
@@ -1756,7 +1755,8 @@
         const tvBRL = (v) => (v==null||v==='') ? '—' : new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(v));
         // Escapa HTML antes de injetar dado do banco via innerHTML (evita XSS/quebra de layout).
         const esc = (s) => String(s==null?'':s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-        const tvFiltroLabel = (f) => f==='disponivel'?'Disponíveis':f==='reserva'?'Reserva técnica':f==='vendido'?'Vendidos':'Todos';
+        const tvFiltroNome = (x) => x==='disponivel'?'Disponíveis':x==='reserva'?'Reserva técnica':x==='vendido'?'Vendidos':'Todos';
+        const tvFiltroLabel = (f) => Array.isArray(f) ? (f.length ? f.map(tvFiltroNome).join(' + ') : 'Todos') : tvFiltroNome(f);
 
         async function tvSessao() {
             const c = tvSb(); if (!c) return null;
@@ -1796,9 +1796,10 @@
 
         async function gerarTabela() {
             const emp = document.getElementById('tv-emp').value;
-            const filtro = (document.querySelector('input[name=tv-filtro]:checked')||{}).value || 'todos';
+            const filtro = [...document.querySelectorAll('input[name=tv-filtro]:checked')].map(c => c.value);
             const msg = document.getElementById('tv-msg');
             const btn = document.getElementById('tv-gerar');
+            if (!filtro.length) { msg.style.color='#f87171'; msg.innerText='Escolha ao menos um tipo de lote.'; return; }
             if (!tvColsSelecionadas().length) { msg.style.color='#f87171'; msg.innerText='Escolha ao menos uma coluna.'; return; }
             btn.disabled = true; msg.style.color = '#9ca3af'; msg.innerText = 'Gerando…';
             try {
